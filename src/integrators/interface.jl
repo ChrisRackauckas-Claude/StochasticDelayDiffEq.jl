@@ -315,6 +315,17 @@ function DiffEqBase.u_modified!(integrator::SDDEIntegrator, bool::Bool)
     return nothing
 end
 
+# SciMLBase v3 renamed `u_modified!` → `derivative_discontinuity!`. On v3+,
+# also provide the method under the new name so callers using the new API
+# dispatch correctly for `SDDEIntegrator` instead of hitting the generic
+# `error(...)` fallback in `SciMLBase.derivative_discontinuity!`.
+@static if isdefined(SciMLBase, :derivative_discontinuity!)
+    function SciMLBase.derivative_discontinuity!(integrator::SDDEIntegrator, bool::Bool)
+        integrator.u_modified = bool
+        return nothing
+    end
+end
+
 DiffEqBase.get_proposed_dt(integrator::SDDEIntegrator) = integrator.dtpropose
 function DiffEqBase.set_proposed_dt!(integrator::SDDEIntegrator, dt::Number)
     (integrator.dtpropose = dt; integrator.dtcache = dt)
